@@ -48,3 +48,48 @@ http
       `[api] SQLite em http://localhost:${PORT}${PREFIX} e ${APP_PREFIX}`,
     );
   });
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const distDir = path.resolve(__dirname, "../dist");
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".webp": "image/webp",
+  ".woff2": "font/woff2",
+  ".ico": "image/x-icon",
+};
+
+function serveDist(req, res) {
+  const pathname = new URL(req.url || "/", "http://localhost").pathname;
+  const rel = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  let filePath = path.resolve(distDir, rel);
+
+  if (!filePath.startsWith(distDir + path.sep)) {
+    res.writeHead(403);
+    res.end("Forbidden");
+    return;
+  }
+
+  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+    if (path.extname(pathname)) {
+      res.writeHead(404);
+      res.end("Not found");
+      return;
+    }
+    filePath = path.join(distDir, "index.html");
+  }
+
+  const ext = path.extname(filePath).toLowerCase();
+  res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
+  fs.createReadStream(filePath).pipe(res);
+}
