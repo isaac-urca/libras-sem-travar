@@ -1,0 +1,112 @@
+O projeto já tem: o setup inicial com design system mobile-first (paleta Teal/Amber), autenticação completa com sqlite, modelagem do banco de dados relacional (`profiles`, `missions`, `signs`, `user_progress`, `mission_completions`), painel principal do aluno, fluxo pedagógico core das 7 missões diárias com player de vídeo e anotações, tutor de IA integrado, onboarding guiado, controle de planos/limites e sistema de notificações/e-mails. Agora implemente: a Área Administrativa completa (`/admin`), com acesso restrito a usuários com `role === 'admin'` no sqlite, englobando métricas gerais de engajamento do desafio, gestão de alunos e acessos, painel de edição/gestão do conteúdo de missões e sinais (ferramenta para o especialista de LIBRAS), monitoramento de logs/custos de IA e central de chamados/feedback dos alunos.
+
+INSTRUÇÕES DE ESCOPO E INTEGRAÇÃO:
+- NÃO recrie, renomeie ou sobrescreva as configurações do Tailwind, o `AuthContext`, as tabelas existentes, as rotas do aluno (`/dashboard`, `/missoes`, etc.) ou os fluxos de IA e checkout já entregues.
+- Faça alterações incrementais: crie a rota protegida raiz `/admin` com um layout administrativo responsivo (desktop com barra lateral retrátil e mobile com menu inferior/drawer), além de adicionar um link discreto "Painel Admin" no menu de perfil do usuário quando seu `role === 'admin'`.
+- Utilize exclusivamente o sqlite como banco de dados e backend para verificar permissões de admin, executar consultas agregadas de métricas e realizar operações de CRUD administrativo. Não mencione nem utilize Supabase.
+- Não implemente ainda a revisão final de segurança com rate limiting global (Etapa 11) nem os webhooks de checkout definitivo (Etapa 12); concentre-se nas ferramentas e interfaces de gestão interna.
+
+---
+
+### 1. PROTEÇÃO DE ACESSO E CONTROLE DE PERMISSÕES (sqlite)
+1. Crie o componente de guarda de rota `AdminRoute`:
+   - Verifica se o usuário está autenticado e se o campo `role` na tabela `profiles` é exatamente igual a `'admin'`.
+   - Enquanto o perfil carrega, exibe um esqueleto de carregamento administrativo.
+   - Se o usuário não for admin ou não estiver autenticado, redireciona para `/dashboard` com uma notificação toast de aviso: "Acesso negado: área restrita a administradores."
+2. No sqlite, garanta que as operações de mutação administrativa (como alterar dados de outros usuários ou modificar o catálogo de missões) validem a role de administrador no backend.
+
+---
+
+### 2. ESTRUTURA E LAYOUT DO PAINEL ADMIN (`/admin`)
+Implemente o layout base administrativo com:
+- Header superior: Logotipo "Libras Sem Travar [Admin]", identificação do administrador logado, botão de alternância de tema e atalho rápido para "Voltar ao App do Aluno".
+- Barra de navegação com os seguintes links:
+  - 📊 Visão Geral (`/admin`)
+  - 👥 Alunos e Usuários (`/admin/usuarios`)
+  - 🤟 Gestão Pedagógica / Conteúdo (`/admin/conteudo`)
+  - 🤖 Logs e Consumo de IA (`/admin/ia-logs`)
+  - 💬 Suporte e Feedbacks (`/admin/suporte`)
+
+---
+
+### 3. MÓDULOS E TELAS ADMINISTRATIVAS
+
+#### 3.1 Visão Geral e Métricas (`/admin`)
+Painel analítico consolidando o funil de aprendizagem dos 7 dias e a saúde da operação:
+- Cards de Métricas Chave:
+  - Total de Alunos Cadastrados (com comparativo % em relação à semana anterior).
+  - Alunos Ativos no Desafio 7 Dias (com atividade nos últimos 7 dias).
+  - Taxa Média de Conclusão do Desafio (% de usuários que completaram a Missão 07).
+  - Total de Mensagens Processadas pelo Tutor IA (e custo estimado acumulado).
+- Gráfico/Funil de Retenção Pedagógica (Dia 1 ao Dia 7):
+  - Barra de progresso visual exibindo quantos alunos concluíram cada um dos 7 dias, permitindo ao especialista identificar em qual dia ocorre maior desistência.
+- Lista de Atividades Recentes: feed em tempo real com as últimas 10 ações (ex.: "Aluno X concluiu a Missão 03", "Aluno Y fez upgrade para o Plano Pro", "Novo feedback recebido").
+
+#### 3.2 Gestão de Alunos e Usuários (`/admin/usuarios`)
+Tabela administrativa com recursos avançados de busca, filtro e ação:
+- Filtros e Busca: campo de texto (busca por nome ou e-mail), filtro por Plano (`Gratuito`, `Desafio Pago`, `Assinatura Pro`), filtro por Status de Progresso (`Iniciou Dia 1`, `No Meio da Trilha`, `Concluiu 7 Dias`) e ordenação por data de cadastro.
+- Colunas da Tabela:
+  - Aluno (Avatar, Nome completo, E-mail).
+  - Plano e Status da Conta (Badge colorido).
+  - Dia Atual / Missões Concluídas (ex.: "Dia 4/7 (57%)").
+  - Data de Cadastro e Último Acesso.
+  - Ações (Menu dropdown de três pontos).
+- Ações Administrativas por Aluno:
+  - Ver Detalhes: Modal com histórico completo de missões concluídas, anotações salvas e histórico de conversas com o Tutor IA.
+  - Alterar Papel: Alternar entre `user` e `admin` (com confirmação em modal de segurança).
+  - Resetar Progresso do Desafio: Limpa os registros em `user_progress` para permitir que o aluno refaça a jornada do zero (ex.: para testes ou suporte).
+  - Bloquear/Desbloquear Acesso: Alterna o status ativo da conta.
+
+#### 3.3 Gestão Pedagógica de Missões e Sinais (`/admin/conteudo`)
+Ferramenta visual desenvolvida especialmente para o especialista em LIBRAS cadastrar, atualizar e revisar o material sem depender de código:
+- Visualização em Acordeão/Cards dos 7 Dias do Desafio:
+  - Edição dos dados da Missão: Título, Objetivo Pedagógico, Tempo Estimado e Dica Cultural.
+- Gestão de Sinais Vinculados à Missão:
+  - Tabela/Lista de sinais do dia com ordem de exibição (drag-and-drop ou botões de subir/descer ordem).
+  - Modal de Criação / Edição de Sinal:
+    - Nome do Sinal (ex.: "Bom dia").
+    - URL do Vídeo Demonstrativo (suporte a MP4, Cloudflare Stream, Vimeo ou YouTube embed).
+    - Descrição da Configuração de Mão, Ponto de Articulação e Movimento.
+    - Contexto de Uso e Exemplo Prático.
+    - Variação Regional / Observação Cultural (opcional).
+    - Botão "Pré-visualizar Vídeo" diretamente dentro do modal antes de salvar.
+
+#### 3.4 Logs e Consumo de IA (`/admin/ia-logs`)
+Monitoramento do comportamento e consumo do Tutor Virtual:
+- Métricas de Topo: Total de Requisições nas últimas 24h/7 dias, Tempo Médio de Resposta (ms) e Taxa de Erros.
+- Tabela de Auditoria de Conversas:
+  - Data/Hora, Usuário (Nome e ID), Missão de Contexto, Pergunta do Aluno, Resposta do Tutor IA, Tokens Utilizados e Avaliação do Aluno (Joinha positivo / negativo se houver).
+  - Filtro por sentimento/avaliação negativa para identificar respostas da IA que necessitem de ajuste nos prompts do backend.
+
+#### 3.5 Central de Suporte e Feedbacks (`/admin/suporte`)
+Interface para gerenciar dúvidas técnicas e pedagógicas enviadas pelos alunos:
+- Criação da tabela `feedback_tickets` no sqlite:
+  - `id`: UUID (PK).
+  - `user_id`: UUID (FK -> `profiles.id`).
+  - `category`: Enum ('duvida_libras', 'problema_video', 'sugestao', 'outro').
+  - `message`: Text.
+  - `status`: Enum ('aberto', 'em_analise', 'resolvido') — Padrão: `'aberto'`.
+  - `admin_notes`: Text (Notas internas do especialista/admin).
+  - `created_at`, `updated_at`: Timestamps.
+- Interface de Gestão dos Chamados:
+  - Abas: "Abertos" (com contador em badge), "Em Análise" e "Resolvidos".
+  - Card de Chamado: Exibe dados do aluno, dia da missão em que o feedback foi enviado, mensagem e formulário para alterar o status e registrar notas internas de resolução.
+
+---
+
+### 4. ESTADOS DE INTERFACE E TRATAMENTO DE ERROS
+- Esqueletos de Carregamento (`SkeletonTable`, `SkeletonMetrics`): exibidos enquanto o sqlite processa as consultas analíticas.
+- Estado Vazio: ilustrações e textos claros quando filtros de busca não retornarem nenhum aluno ou quando não houver tickets pendentes.
+- Diálogos de Confirmação (AlertDialog): obrigatórios para qualquer ação destrutiva (reset de progresso, bloqueio de usuário, exclusão de sinal).
+- Mensagens de Sucesso e Erro: feedbacks via sonner/toast para todas as mutações realizadas no painel.
+
+---
+
+### 5. CRITÉRIOS DE ACEITE
+1. Somente usuários com `role === 'admin'` no sqlite conseguem acessar as rotas `/admin/*`; usuários comuns são redirecionados para `/dashboard` com aviso de restrição.
+2. A tela inicial do painel admin exibe métricas reais calculadas a partir dos dados do sqlite, incluindo o funil de conclusão dos 7 dias.
+3. A listagem de alunos permite buscar por nome/e-mail, filtrar por status de progresso e executar o reset de progresso com confirmação em modal.
+4. O módulo de conteúdo permite que o especialista edite títulos de missões, adicione novos sinais, atualize URLs de vídeos e visualize a prévia do player.
+5. A tela de logs de IA lista as mensagens trocadas com o Tutor Virtual, exibindo pergunta, resposta e missão de contexto.
+6. A central de suporte permite visualizar os tickets de feedback dos alunos e alterar seu status para "resolvido" com persistência no sqlite.
+7. O design segue rigorosamente os tokens semânticos e o tema estabelecido no Design System, mantendo responsividade em dispositivos móveis e desktops.

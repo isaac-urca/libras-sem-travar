@@ -289,6 +289,12 @@ export function getSession(token) {
   // identidade do usuário precisa ser montada explicitamente a partir de
   // `user_id` (sem depender de colisão de nomes nas colunas selecionadas).
   const userId = row.user_id;
+  const profile = storage.findProfileById(userId);
+  // Conta bloqueada no painel admin não mantém sessão ativa.
+  if (profile && profile.is_active === 0) {
+    storage.revokeSession(token);
+    throw ERRORS.unauthorized();
+  }
   return {
     user: {
       id: userId,

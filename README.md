@@ -27,7 +27,53 @@ Outros scripts:
 npm run typecheck   # só valida o TypeScript
 npm run build       # tsc -b + vite build
 npm run preview     # serve o build de produção
+npm run server      # API standalone (auth + app + admin) na porta 8787
 ```
+
+## Contas de teste (produção / demonstração)
+
+O seed `server/demo-seed.mjs` cria **1 administrador + 10 alunos** reais (login por senha
+funciona) com progresso, plano e anotações diferentes — ideal para testar o app e o painel
+`/admin` em produção.
+
+```bash
+npm run seed:demo          # cria/atualiza as 11 contas (idempotente)
+npm run seed:demo:json     # imprime as credenciais em JSON
+```
+
+| Papel | E-mail | Senha |
+| ----- | ------ | ----- |
+| Admin | `admin@demo.librasemtravar.app` | `admin123` |
+| Aluno 01 | `ana@demo.librasemtravar.app` | `aluno1234` |
+| Aluno 02 | `bruno@demo.librasemtravar.app` | `aluno1234` |
+| Aluno 03 | `carla@demo.librasemtravar.app` | `aluno1234` |
+| Aluno 04 | `diego@demo.librasemtravar.app` | `aluno1234` |
+| Aluno 05 | `elisa@demo.librasemtravar.app` | `aluno1234` |
+| Aluno 06 | `felipe@demo.librasemtravar.app` | `aluno1234` |
+| Aluno 07 | `gabi@demo.librasemtravar.app` | `aluno1234` |
+| Aluno 08 | `heitor@demo.librasemtravar.app` | `aluno1234` |
+| Aluno 09 | `isabel@demo.librasemtravar.app` | `aluno1234` |
+| Aluno 10 | `joao@demo.librasemtravar.app` | `aluno1234` |
+
+Personalização por variáveis de ambiente (antes de rodar o seed):
+
+| Variável | Padrão | Efeito |
+| -------- | ------ | ------ |
+| `DEMO_PASSWORD` | `aluno1234` | Senha dos 10 alunos |
+| `DEMO_ADMIN_PASSWORD` | `admin123` | Senha do admin |
+| `DEMO_EMAIL_DOMAIN` | `demo.librasemtravar.app` | Domínio dos e-mails |
+| `DEMO_RESEED` | — | `force` recria sessões e mensagens de IA |
+| `DEMO_SEED` | — | `skip` desliga o seed automático no boot |
+
+Detalhes:
+
+- **Idempotente**: ids determinísticos com prefixo `demo-`; rodar de novo atualiza em vez de duplicar.
+- **Sem e-mails reais**: o domínio padrão (`demo.librasemtravar.app`) não é usado pelo projeto —
+  troque por um domínio seu se quiser testar recuperação de senha.
+- **Seed automático no boot** (opcional): defina `DEMO_SEED=1` no ambiente de produção. Se o banco
+  já tiver usuários demo, nada é recriado; `DEMO_SEED=skip` força o desligamento.
+- **Antes de ir ao ar de verdade**: apague as contas demo
+  (`DELETE FROM users WHERE id LIKE 'demo-%';`) ou defina `DEMO_SEED=skip`.
 
 ## Rotas
 

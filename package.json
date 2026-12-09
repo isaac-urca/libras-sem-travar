@@ -9,7 +9,9 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty",
-    "server": "node server/standalone.mjs"
+    "server": "node server/standalone.mjs",
+    "seed:demo": "node server/demo-seed.mjs",
+    "seed:demo:json": "node server/demo-seed.mjs --json"
   },
   "dependencies": {
     "clsx": "^2.1.1",

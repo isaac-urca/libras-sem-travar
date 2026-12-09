@@ -109,6 +109,21 @@ if (missionCount.total === 0 || process.env.SEED_CONTENT === "force") {
   );
 }
 
+/*
+ * Contas de demonstração para testar em produção (admin + 10 alunos).
+ * Opt-in explícito: DEMO_SEED=1 node server/standalone.mjs
+ * Desligar: DEMO_SEED=skip (vence qualquer outro valor).
+ */
+if (process.env.DEMO_SEED && process.env.DEMO_SEED !== "skip") {
+  const { seedDemoAccounts, listDemoCredentials } = await import("./demo-seed.mjs");
+  const demo = seedDemoAccounts(db, { force: process.env.DEMO_SEED === "force" });
+  const credentials = listDemoCredentials();
+  console.info(
+    `[db] demo: ${demo.students} alunos + admin (${demo.created} novos). ` +
+      `Login admin: ${credentials.admin.email} / ${credentials.admin.password}`,
+  );
+}
+
 export const storage = {
   findUserByEmail(email) {
     return db
