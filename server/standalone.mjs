@@ -1,16 +1,18 @@
 /**
- * Servidor HTTP dedicado da API (opcional).
- *
- * O fluxo padrão de desenvolvimento usa a API montada no próprio Vite
- * (`npm run dev` → /api/auth e /api/app). Este entrypoint serve a MESMA API
- * numa porta isolada (padrão 8787), reutilizando os mesmos handlers.
+ * Servidor HTTP dedicado: API (/api/auth, /api/app) + front-end estático (dist/).
  *
  * Uso:  npm run server
  */
+import fs from "node:fs";
 import http from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { errorHandler, handle, handleApp } from "./auth-api.mjs";
 
-const PORT = Number(process.env.AUTH_PORT ?? 8787);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const distDir = path.resolve(__dirname, "../dist");
+
+const PORT = Number(process.env.PORT ?? process.env.AUTH_PORT ?? 8787);
 const PREFIX = "/api/auth";
 const APP_PREFIX = "/api/app";
 
@@ -18,43 +20,6 @@ const routes = {
   [PREFIX]: handle,
   [APP_PREFIX]: handleApp,
 };
-
-function notFound(res) {
-  res.statusCode = 404;
-  res.setHeader("Content-Type", "application/json; charset=utf-8");
-  res.end(JSON.stringify({ error: { code: "not_found", message: "Rota não encontrada." } }));
-}
-
-http
-  .createServer((req, res) => {
-    const url = req.url ?? "/";
-    const prefix = url.startsWith(PREFIX)
-      ? PREFIX
-      : url.startsWith(APP_PREFIX)
-        ? APP_PREFIX
-        : null;
-
-    if (!prefix) return notFound(res);
-
-    // O Connect remove o prefixo do mount: replicamos esse comportamento —
-    // os handlers recebem a URL relativa ao prefixo deles.
-    req.url = url.slice(prefix.length) || "/";
-    routes[prefix](req, res).catch((error) =>
-      errorHandler(prefix === PREFIX ? "auth" : "app")(error, res),
-    );
-  })
-  .listen(PORT, () => {
-    console.info(
-      `[api] SQLite em http://localhost:${PORT}${PREFIX} e ${APP_PREFIX}`,
-    );
-  });
-
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const distDir = path.resolve(__dirname, "../dist");
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -68,6 +33,20 @@ const MIME = {
   ".woff2": "font/woff2",
   ".ico": "image/x-icon",
 };
+
+function notFound(res) {
+  res.statusCode = 404;
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.end(
+    JSON.stringify({
+      error: { code: "not_found", message: "Rota não encontrada." },
+    }),
+  );
+}
+
+function matchPrefix(pathname, prefix) {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
 
 function serveDist(req, res) {
   const pathname = new URL(req.url || "/", "http://localhost").pathname;
@@ -90,6 +69,37 @@ function serveDist(req, res) {
   }
 
   const ext = path.extname(filePath).toLowerCase();
-  res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
+  res.writeHead(200, {
+    "Content-Type": MIME[ext] || "application/octet-stream",
+  });
   fs.createReadStream(filePath).pipe(res);
 }
+
+http
+  .createServer((req, res) => {
+    const url = req.url ?? "/";
+    const pathname = new URL(url, "http://localhost").pathname;
+    const prefix = matchPrefix(pathname, PREFIX)
+      ? PREFIX
+      : matchPrefix(pathname, APP_PREFIX)
+        ? APP_PREFIX
+        : null;
+
+    if (!prefix) {
+      if (pathname.startsWith("/api/")) return notFound(res);
+      serveDist(req, res);
+      return;
+    }
+
+    // O Connect remove o prefixo do mount: replicamos esse comportamento —
+    // os handlers recebem a URL relativa ao prefixo deles.
+    req.url = url.slice(prefix.length) || "/";
+    routes[prefix](req, res).catch((error) =>
+      errorHandler(prefix === PREFIX ? "auth" : "app")(error, res),
+    );
+  })
+  .listen(PORT, "0.0.0.0", () => {
+    console.info(
+      `[api] SQLite + dist em http://0.0.0:${PORT} (${PREFIX} e ${APP_PREFIX})`,
+    );
+  });
