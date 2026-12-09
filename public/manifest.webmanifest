@@ -1,0 +1,27 @@
+{
+  "name": "Libras Sem Travar · Desafio 7 Dias",
+  "short_name": "Libras Sem Travar",
+  "description": "Aprenda LIBRAS praticando 5 minutos por dia.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0D9488",
+  "lang": "pt-BR",
+  "categories": ["education", "accessibility"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

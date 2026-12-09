@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>Manual de Uso — Libras Sem Travar · Desafio 7 Dias</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  @page { size: A4; margin: 20mm 16mm 18mm 16mm; }
+  :root {
+    --primary: #0D9488;
+    --primary-dark: #0F766E;
+    --primary-light: #CCFBF1;
+    --accent: #F59E0B;
+    --accent-subtle: #FEF3C7;
+    --content: #0F172A;
+    --muted: #475569;
+    --line: #E2E8F0;
+    --surface: #F8FAFC;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color: var(--content);
+    font-size: 11pt;
+    line-height: 1.55;
+  }
+  h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 .4em; }
+  h2 {
+    font-size: 17pt;
+    color: var(--primary-dark);
+    border-bottom: 2px solid var(--primary-light);
+    padding-bottom: 4px;
+    margin-top: 1.4em;
+    break-after: avoid;
+  }
+  h3 { font-size: 12.5pt; color: var(--primary-dark); margin-top: 1.1em; }
+  p { margin: 0 0 .7em; }
+  ul, ol { margin: 0 0 .8em 1.2em; padding: 0; }
+  li { margin-bottom: .3em; }
+  code {
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 9.5pt;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+  table { width: 100%; border-collapse: collapse; margin: .6em 0 1em; font-size: 10pt; }
+  th, td { text-align: left; border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+  th { background: var(--primary-light); color: var(--primary-dark); }
+  tr { break-inside: avoid; }
+
+  /* Capa */
+  .cover {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 247mm;
+    break-after: page;
+    text-align: center;
+    padding: 10mm;
+  }
+  .cover .badge {
+    align-self: center;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: 700;
+    font-size: 10pt;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 18mm;
+  }
+  .cover h1 { font-size: 34pt; margin-bottom: .1em; color: var(--primary-dark); }
+  .cover .sub { font-size: 15pt; color: var(--muted); margin-bottom: 26mm; }
+  .cover .rule { height: 6px; width: 80px; background: var(--accent); border-radius: 3px; margin: 0 auto 26mm; }
+  .cover .meta { font-size: 10.5pt; color: var(--muted); }
+  .cover .meta strong { color: var(--content); }
+
+  .toc ol { margin-left: 1.4em; }
+  .toc li { margin-bottom: .35em; }
+  .toc { break-after: page; }
+
+  .callout {
+    border-left: 4px solid var(--primary);
+    background: var(--surface);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    margin: .8em 0 1em;
+    break-inside: avoid;
+    font-size: 10.5pt;
+  }
+  .callout.warn { border-left-color: var(--accent); background: var(--accent-subtle); }
+  .callout strong { color: var(--primary-dark); }
+  .callout.warn strong { color: #92400E; }
+
+  .steps { counter-reset: step; list-style: none; margin-left: 0; }
+  .steps > li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 34px;
+    margin-bottom: .6em;
+    break-inside: avoid;
+  }
+  .steps > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0; top: 0;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    font-size: 10pt;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; margin: .6em 0 1em; }
+  .flow .node {
+    flex: 1 1 120px;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--primary);
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: #fff;
+    break-inside: avoid;
+  }
+  .flow .node b { display: block; font-size: 10pt; color: var(--primary-dark); }
+  .flow .node span { font-size: 9.5pt; color: var(--muted); }
+
+  .screens h4 { margin-top: 1em; }
+  .screens .screen { break-inside: avoid; margin-bottom: .9em; }
+  .screens .screen p { margin: 0; font-size: 10.5pt; color: var(--muted); }
+
+  section { break-inside: auto; }
+  footer.page-foot {
+    position: fixed;
+    bottom: -10mm;
+    left: 0; right: 0;
+    font-size: 8.5pt;
+    color: #94A3B8;
+    text-align: center;
+  }
+  .nowrap { white-space: nowrap; }
+  .kbd { font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- ===================== CAPA ===================== -->
+<div class="cover">
+  <span class="badge">Manual de Uso</span>
+  <h1>Libras Sem Travar</h1>
+  <div class="sub">Desafio 7 Dias · Aprenda LIBRAS em 5 minutos por dia</div>
+  <div class="rule"></div>
+  <div class="meta">
+    <p><strong>Guia do Aluno e do Administrador</strong></p>
+    <p>Versão 0.1.0 &nbsp;·&nbsp; Dezembro de 2026</p>
+    <p>oi@librassemtravar.app</p>
+  </div>
+</div>
+
+<!-- ===================== SUMÁRIO ===================== -->
+<div class="toc">
+  <h2 style="margin-top:0">Sumário</h2>
+  <ol>
+    <li>Visão geral do sistema</li>
+    <li>Acesso ao aplicativo (cadastro, login e recuperação de senha)</li>
+    <li>A jornada de 7 dias — tela inicial</li>
+    <li>Realizando uma missão diária</li>
+    <li>Missões e revisão de sinais</li>
+    <li>Progresso do aluno</li>
+    <li>Perfil, aparência e central de suporte</li>
+    <li>Área administrativa — visão geral</li>
+    <li>Área administrativa — alunos</li>
+    <li>Área administrativa — gestão de conteúdo</li>
+    <li>Área administrativa — logs da IA</li>
+    <li>Área administrativa — suporte e feedbacks</li>
+    <li>Acessibilidade e boas práticas</li>
+    <li>Perguntas frequentes (FAQ)</li>
+    <li>Suporte e contato</li>
+  </ol>
+</div>
+
+<!-- ===================== 1. VISÃO GERAL ===================== -->
+<section>
+  <h2>1. Visão geral do sistema</h2>
+  <p>
+    O <strong>Libras Sem Travar · Desafio 7 Dias</strong> é um aplicativo web <em>mobile-first</em>
+    (PWA) criado para ensinar o essencial de LIBRAS por meio de um desafio diário de
+    <strong>5 minutos</strong>. A cada dia o aluno aprende sinais em vídeo, pratica com apoio
+    do Tutor de IA e conclui a missão, avançando pela trilha de 7 dias.
+  </p>
+
+  <h3>Para quem é este manual</h3>
+  <ul>
+    <li><strong>Alunos</strong> — pessoas em processo de aprendizagem de LIBRAS.</li>
+    <li><strong>Administradores</strong> — equipe que gerencia alunos, conteúdo,
+      acompanha a qualidade das respostas da IA e responde aos chamados de suporte.</li>
+  </ul>
+
+  <h3>Perfis de acesso</h3>
+  <table>
+    <thead><tr><th>Perfil</th><th>O que pode fazer</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Aluno</strong></td>
+        <td>Fazer missões, salvar sinais, anotar, ver progresso, editar o próprio perfil e
+          abrir chamados no Suporte.</td>
+      </tr>
+      <tr>
+        <td><strong>Administrador</strong></td>
+        <td>Tudo do aluno + acesso ao <strong>Painel Admin</strong>: métricas, alunos,
+          conteúdo das missões, logs do Tutor de IA e central de chamados.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Navegação principal (aluno)</h3>
+  <p>A barra inferior tem quatro abas, sempre acessíveis:</p>
+  <div class="flow">
+    <div class="node"><b>Jornada</b><span>Trilha dos 7 dias e missão do dia</span></div>
+    <div class="node"><b>Missões</b><span>Catálogo e revisão de sinais</span></div>
+    <div class="node"><b>Progresso</b><span>Métricas e histórico</span></div>
+    <div class="node"><b>Perfil</b><span>Conta, tema e suporte</span></div>
+  </div>
+</section>
+
+<!-- ===================== 2. ACESSO ===================== -->
+<section>
+  <h2>2. Acesso ao aplicativo</h2>
+
+  <h3>2.1 Criar conta</h3>
+  <ol class="steps">
+    <li>Na tela de login, toque em <strong>“Comece agora”</strong>.</li>
+    <li>Informe seu <strong>nome completo</strong>, <strong>e-mail</strong> e uma
+      <strong>senha forte</strong> (o medidor indica a força em tempo real).</li>
+    <li>Aceite os termos e confirme o cadastro.</li>
+  </ol>
+
+  <h3>2.2 Entrar</h3>
+  <ol class="steps">
+    <li>Informe e-mail e senha.</li>
+    <li>Marque <strong>“Lembrar de mim”</strong> para manter a sessão no dispositivo.</li>
+    <li>Toque em <strong>“Entrar na minha conta”</strong>.</li>
+  </ol>
+  <p>Também é possível entrar com o Google pelo botão <strong>“Continuar com Google”</strong>.</p>
+
+  <h3>2.3 Recuperar senha</h3>
+  <ol class="steps">
+    <li>Na tela de login, toque em <strong>“Esqueceu sua senha?”</strong>.</li>
+    <li>Digite o e-mail da conta e envie o pedido.</li>
+    <li>Abra o link recebido (<code>/redefinir-senha?token=…</code>), defina a nova senha
+      e confirme.</li>
+  </ol>
+
+  <div class="callout warn">
+    <strong>Atenção:</strong> o link de redefinição é de uso único e expira. Se ele vencer,
+    solicite outro na mesma tela.
+  </div>
+
+  <h3>2.4 Sair da conta</h3>
+  <p>
+    Use o ícone de saída no topo ou o botão <strong>“Sair da conta”</strong> na aba Perfil.
+    A sessão é encerrada também no servidor.
+  </p>
+</section>
+
+<!-- ===================== 3. JORNADA ===================== -->
+<section>
+  <h2>3. A jornada de 7 dias — tela inicial</h2>
+  <p>
+    Ao entrar, você chega à aba <strong>Jornada</strong>. É o seu painel principal:
+  </p>
+  <ul>
+    <li><strong>Saudação</strong> e indicador de qual dia do desafio está em curso
+      (ex.: “Dia 3 de 7”).</li>
+    <li><strong>Resumo da evolução</strong>: missões concluídas, dias de prática e
+      sinais dominados.</li>
+    <li><strong>Missão de hoje</strong>: card em destaque com botão para continuar.</li>
+    <li><strong>Trilha dos 7 dias</strong>: os sete marcos, com estados
+      <em>concluído</em>, <em>atual</em> e <em>bloqueado</em>.</li>
+  </ul>
+  <div class="callout">
+    <strong>Regra de sequência:</strong> cada dia é liberado ao concluir o anterior. O dia
+    atual aparece em destaque; dias futuros ficam bloqueados até você avançar.
+  </div>
+</section>
+
+<!-- ===================== 4. MISSÃO ===================== -->
+<section>
+  <h2>4. Realizando uma missão diária</h2>
+  <p>Cada missão é dividida em três etapas claras:</p>
+  <div class="flow">
+    <div class="node"><b>1. Aprender</b><span>Sinais em vídeo, com descrição e dica de execução</span></div>
+    <div class="node"><b>2. Praticar</b><span>Checklist de prática e anotações pessoais</span></div>
+    <div class="node"><b>3. Concluir</b><span>Resumo do dia e avanço na trilha</span></div>
+  </div>
+
+  <h3>Etapa “Aprender”</h3>
+  <ul>
+    <li>Assista a cada sinal do dia e observe a descrição textual do movimento.</li>
+    <li>Use o botão de <strong>salvar sinal</strong> (🔖) para incluí-lo na revisão rápida.</li>
+    <li>Em caso de dúvida, consulte o <strong>Tutor de IA</strong> pelo botão de ajuda.</li>
+    <li>Toque em <strong>“Continuar”</strong> quando estiver pronto.</li>
+  </ul>
+
+  <h3>Etapa “Praticar”</h3>
+  <ul>
+    <li>Pratique cada sinal e marque a caixa correspondente na checklist.</li>
+    <li>Escreva uma <strong>anotação pessoal</strong> (opcional). Ela fica salva na missão
+      e pode ser editada ou excluída depois.</li>
+    <li>Toque em <strong>“Praticar”</strong>/<strong>“Concluir”</strong>
+      conforme o avanço da etapa.</li>
+  </ul>
+
+  <h3>Etapa “Concluir”</h3>
+  <ul>
+    <li>Revise o que aprendeu no dia.</li>
+    <li>Confirme a conclusão. A missão é registrada como concluída e o
+      <strong>dia seguinte é liberado</strong> automaticamente.</li>
+  </ul>
+
+  <div class="callout">
+    <strong>Dica:</strong> concluir a missão é idempotente — refazer a tela não duplica
+    registros nem “pula” dias. Você pode revisitar qualquer missão concluída.
+  </div>
+</section>
+
+<!-- ===================== 5. MISSÕES E REVISÃO ===================== -->
+<section>
+  <h2>5. Missões e revisão de sinais</h2>
+  <p>
+    A aba <strong>Missões</strong> reúne dois recursos:
+  </p>
+  <h3>5.1 Catálogo de missões</h3>
+  <ul>
+    <li>Lista das 7 missões com o dia, título e estado de progresso.</li>
+    <li>Toque em uma missão liberada para abri-la.</li>
+  </ul>
+
+  <h3>5.2 Revisão rápida</h3>
+  <ul>
+    <li>Mostra apenas os sinais das missões que você <strong>já concluiu</strong>.</li>
+    <li>Use a <strong>busca</strong> e os <strong>filtros por categoria</strong> para
+      localizar um sinal.</li>
+    <li>Os sinais <strong>salvos (🔖)</strong> aparecem primeiro e formam sua
+      lista pessoal de revisão.</li>
+  </ul>
+  <div class="callout">
+    <strong>Prática recomendada:</strong> revise 5 minutos por dia após o desafio. A
+    constância é o que fixa o vocabulário.
+  </div>
+</section>
+
+<!-- ===================== 6. PROGRESSO ===================== -->
+<section>
+  <h2>6. Progresso do aluno</h2>
+  <p>A aba <strong>Progresso</strong> consolida seu desempenho:</p>
+  <table>
+    <thead><tr><th>Indicador</th><th>Significado</th></tr></thead>
+    <tbody>
+      <tr><td>Missões concluídas</td><td>Quantas das 7 missões já foram finalizadas (ex.: 7/7).</td></tr>
+      <tr><td>Dias de prática</td><td>Quantidade de dias com atividade registrada.</td></tr>
+      <tr><td>Sinais dominados</td><td>Total de sinais das missões concluídas.</td></tr>
+      <tr><td>Sequência (🔥)</td><td>Dias consecutivos de prática.</td></tr>
+      <tr><td>Timeline dos 7 marcos</td><td>Marcos alcançados ao longo do desafio.</td></tr>
+    </tbody>
+  </table>
+  <p>Ao concluir os 7 dias, o painel exibe o estado <strong>“Desafio concluído”</strong>
+    e um atalho para revisar todas as missões.</p>
+</section>
+
+<!-- ===================== 7. PERFIL ===================== -->
+<section>
+  <h2>7. Perfil, aparência e central de suporte</h2>
+
+  <h3>7.1 Dados da conta</h3>
+  <ul>
+    <li>Nome, e-mail e avatar são exibidos no cartão superior.</li>
+    <li>Use o ícone de <strong>lápis</strong> para editar suas informações.</li>
+    <li>Contas Google aparecem identificadas com o selo correspondente.</li>
+  </ul>
+
+  <h3>7.2 Aparência</h3>
+  <p>
+    O botão <strong>“Alternar”</strong> troca entre tema claro e escuro. A escolha é
+    salva no dispositivo. O tema também pode ser trocado pelo ícone de sol/lua no topo.
+  </p>
+
+  <h3>7.3 Central de suporte</h3>
+  <p>
+    Toque em <strong>Suporte → “Fale com a equipe”</strong>. O formulário abre em painel
+    e permite:
+  </p>
+  <ol class="steps">
+    <li>Escolher o <strong>assunto</strong>: Dúvida de Libras, Problema com vídeo,
+      Sugestão ou Outro assunto.</li>
+    <li>Escrever a <strong>mensagem</strong> (mínimo de 5 caracteres). O dia atual do
+      desafio é anexado automaticamente como contexto.</li>
+    <li>Toque em <strong>“Enviar mensagem”</strong>.</li>
+    <li>Acompanhe em <strong>“Seus chamados”</strong> o status
+      (<em>Aberto</em>, <em>Em análise</em>, <em>Resolvido</em>) e a resposta da equipe.</li>
+  </ol>
+  <div class="callout">
+    <strong>Privacidade:</strong> cada aluno vê somente os próprios chamados. O conteúdo é
+    visível para a equipe no Painel Admin.
+  </div>
+</section>
+
+<!-- ===================== 8. ADMIN — VISÃO GERAL ===================== -->
+<section>
+  <h2>8. Área administrativa — visão geral</h2>
+  <p>
+    Usuários com o papel <strong>admin</strong> veem o link <strong>“Painel Admin”</strong>
+    no topo. A área fica em <code>/admin</code> e exige validação do papel no servidor —
+    não basta conhecer o endereço.
+  </p>
+  <p>O menu lateral do painel tem cinco seções:</p>
+  <div class="flow">
+    <div class="node"><b>Visão</b><span>Métricas e funil</span></div>
+    <div class="node"><b>Alunos</b><span>Gestão de usuários</span></div>
+    <div class="node"><b>Gestão</b><span>Missões e sinais</span></div>
+    <div class="node"><b>Logs</b><span>Auditoria do Tutor de IA</span></div>
+    <div class="node"><b>Suporte</b><span>Chamados e feedbacks</span></div>
+  </div>
+
+  <h3>Tela “Visão”</h3>
+  <ul>
+    <li><strong>Métricas principais</strong>: total de alunos, alunos ativos,
+      missões concluídas e chamados abertos.</li>
+    <li><strong>Funil de conclusão</strong>: quantos alunos chegam a cada dia do desafio,
+      evidenciando onde há maior abandono.</li>
+    <li><strong>Atividades recentes</strong>: últimas ações relevantes dos alunos.</li>
+  </ul>
+</section>
+
+<!-- ===================== 9. ADMIN — ALUNOS ===================== -->
+<section>
+  <h2>9. Área administrativa — alunos</h2>
+  <ul>
+    <li><strong>Busca e filtros</strong> por nome/e-mail, plano e status.</li>
+    <li><strong>Detalhes do aluno</strong>: progresso por missão, anotações,
+      sinais salvos e histórico de interações com a IA.</li>
+  </ul>
+  <table>
+    <thead><tr><th>Ação</th><th>Efeito</th></tr></thead>
+    <tbody>
+      <tr><td>Alterar papel</td><td>Torna o usuário <em>aluno</em> ou <em>admin</em>.</td></tr>
+      <tr><td>Alterar plano</td><td>Ajusta o plano exibido no perfil (ex.: Gratuito).</td></tr>
+      <tr><td>Ativar / desativar</td><td>Bloqueia o acesso do aluno sem apagar os dados.</td></tr>
+      <tr><td>Reiniciar progresso</td><td>Zera o progresso do aluno no desafio.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn">
+    <strong>Cuidado:</strong> “Reiniciar progresso” é irreversível. Confirme com o aluno
+    antes de executar.
+  </div>
+</section>
+
+<!-- ===================== 10. ADMIN — CONTEÚDO ===================== -->
+<section>
+  <h2>10. Área administrativa — gestão de conteúdo</h2>
+  <p>Permite editar o conteúdo das 7 missões sem alterar código:</p>
+  <ul>
+    <li><strong>Editar missão</strong>: título, descrição e textos de apoio.</li>
+    <li><strong>Criar sinal</strong>: adicionar um novo sinal a uma missão.</li>
+    <li><strong>Editar sinal</strong>: nome, descrição, vídeo e categoria.</li>
+    <li><strong>Reordenar</strong>: mover um sinal para cima ou para baixo.</li>
+    <li><strong>Excluir sinal</strong>: remover um sinal da missão.</li>
+  </ul>
+  <div class="callout">
+    <strong>Boa prática:</strong> evite excluir sinais usados em missões anteriores sem
+    avisar os alunos — isso impacta a revisão e os sinais salvos.
+  </div>
+</section>
+
+<!-- ===================== 11. ADMIN — LOGS IA ===================== -->
+<section>
+  <h2>11. Área administrativa — logs da IA</h2>
+  <ul>
+    <li>Lista as perguntas feitas ao Tutor de IA, com resposta, latência e consumo.</li>
+    <li>Filtros: apenas respostas <strong>negativas</strong> e por tipo de feedback.</li>
+    <li>Útil para identificar sinais que geram dúvidas recorrentes e melhorar o conteúdo.</li>
+  </ul>
+</section>
+
+<!-- ===================== 12. ADMIN — SUPORTE ===================== -->
+<section>
+  <h2>12. Área administrativa — suporte e feedbacks</h2>
+  <p>Central de atendimento (<code>/admin/suporte</code>) que recebe os chamados
+    enviados pelos alunos:</p>
+  <ul>
+    <li><strong>Contadores</strong>: Todos, Abertos, Em análise e Resolvidos.</li>
+    <li><strong>Busca e filtro por categoria</strong> (Dúvida de LIBRAS, Problema de
+      vídeo, Sugestão, Outro).</li>
+    <li>Cada chamado mostra o aluno, o dia da missão e o texto enviado.</li>
+  </ul>
+  <h3>Como responder</h3>
+  <ol class="steps">
+    <li>Localize o chamado e leia a mensagem.</li>
+    <li>Escreva a resposta em <strong>“Anotações internas”</strong> — ela fica visível
+      para o aluno em “Seus chamados”.</li>
+    <li>Atualize o status (<em>Aberto</em> → <em>Em análise</em> → <em>Resolvido</em>).</li>
+    <li>Toque em <strong>“Salvar”</strong>. Para encerrar de imediato, use
+      <strong>“Resolver”</strong>.</li>
+  </ol>
+</section>
+
+<!-- ===================== 13. ACESSIBILIDADE ===================== -->
+<section>
+  <h2>13. Acessibilidade e boas práticas</h2>
+  <ul>
+    <li><strong>Área de toque mínima de 44px</strong> em todos os controles.</li>
+    <li><strong>Contraste</strong> ajustado nos dois temas (claro e escuro).</li>
+    <li><strong>Foco visível</strong> por teclado; diálogos fecham com
+      <span class="kbd">Esc</span> e devolvem o foco ao botão de origem.</li>
+    <li><strong>Textos alternativos</strong> e rótulos acessíveis nos ícones.</li>
+    <li><strong>Vídeos</strong> dos sinais devem incluir descrição textual do movimento,
+      apoiando quem não consegue ouvi-los.</li>
+  </ul>
+  <div class="callout">
+    <strong>Dica de uso:</strong> o app funciona bem em celular. Ao usar no computador,
+    mantenha a janela estreita para reproduzir a experiência mobile.
+  </div>
+</section>
+
+<!-- ===================== 14. FAQ ===================== -->
+<section>
+  <h2>14. Perguntas frequentes (FAQ)</h2>
+
+  <h3>Perdi meu dia de prática. A trilha bloqueia?</h3>
+  <p>Não. Você retoma do dia em que parou; o desafio avança ao concluir a missão atual.</p>
+
+  <h3>Posso salvar um sinal para estudar depois?</h3>
+  <p>Sim. Use o ícone 🔖 nos sinais das missões concluídas. Ele aparece em destaque na
+    revisão rápida.</p>
+
+  <h3>Minha anotação foi apagada. O que fazer?</h3>
+  <p>As anotações são por missão. Abra a missão na etapa “Praticar”: se o campo estiver
+    vazio, a nota foi excluída. É possível escrever novamente.</p>
+
+  <h3>Meu vídeo não carrega.</h3>
+  <p>Abra um chamado em <strong>Perfil → Suporte → Problema com vídeo</strong>, informando
+    o dispositivo e o dia da missão. A equipe responde na aba “Seus chamados”.</p>
+
+  <h3>Não vejo o link “Painel Admin”.</h3>
+  <p>Esse acesso é exclusivo para contas com papel de administrador.</p>
+
+  <h3>Esqueci minha senha.</h3>
+  <p>Use “Esqueceu sua senha?” na tela de login e siga o link recebido por e-mail.</p>
+</section>
+
+<!-- ===================== 15. SUPORTE ===================== -->
+<section>
+  <h2>15. Suporte e contato</h2>
+  <table>
+    <thead><tr><th>Canal</th><th>Como acessar</th></tr></thead>
+    <tbody>
+      <tr><td>Central de Suporte do app</td><td><strong>Perfil → Suporte</strong> (resposta na aba “Seus chamados”)</td></tr>
+      <tr><td>E-mail</td><td>oi@librassemtravar.app</td></tr>
+      <tr><td>Painel Admin</td><td><code>/admin/suporte</code> — atendimento dos chamados pelos administradores</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:2em;color:#94A3B8;font-size:9.5pt;text-align:center">
+    Libras Sem Travar · Desafio 7 Dias · Manual de Uso · v0.1.0<br />
+    Documento gerado a partir do próprio aplicativo.
+  </p>
+</section>
+
+</body>
+</html>
